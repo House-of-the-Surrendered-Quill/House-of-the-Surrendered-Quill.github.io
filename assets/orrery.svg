@@ -1,0 +1,23 @@
+<svg viewBox="-330 -330 660 660" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8bcacc"/><stop offset=".25" stop-color="#fbdcb2"/><stop offset=".5" stop-color="#a37a53"/><stop offset=".75" stop-color="#fed59b"/><stop offset="1" stop-color="#d48698"/></linearGradient>
+ <linearGradient id="mix"><stop stop-color="#75e6ef"/><stop offset=".5" stop-color="#f1d49c"/><stop offset="1" stop-color="#fa8dae"/></linearGradient>
+ <radialGradient id="shade"><stop stop-color="#060b16" stop-opacity=".88"/><stop offset=".72" stop-color="#0d1120" stop-opacity=".56"/><stop offset="1" stop-color="#080d1c" stop-opacity="0"/></radialGradient>
+ <g id="ray"><path fill="currentColor" stroke="none" d="M0-23Q1-2 13 0Q1 1 0 23Q-1 1-13 0Q-1-2 0-23"/><path stroke="currentColor" d="M-7-7L7 7M-7 7L7-7" stroke-width=".65"/></g>
+ <g id="axis"><path stroke="url(#metal)" d="M-6-296L0-310L6-296L0-282Z"/><path stroke="#e8be8a" d="M0-324V-271"/><circle cy="-296" r="3" fill="#f4d3a5"/></g>
+ <g id="quarter"><use href="#axis"/><g opacity=".64"><path d="M0-307V-287" transform="rotate(15)"/><path d="M0-307V-287" transform="rotate(30)"/><path d="M0-307V-287" transform="rotate(45)"/><path d="M0-307V-287" transform="rotate(60)"/><path d="M0-307V-287" transform="rotate(75)"/></g></g>
+ <g id="lune" stroke="#f2cd92" stroke-width=".9"><circle r="8"/><path d="M0-8A8 8 0 0 0 0 8Q-7 0 0-8Z" fill="#f2cd92"/></g>
+</defs>
+<circle r="307" fill="url(#shade)"/>
+<g stroke="url(#metal)" fill="none">
+ <circle r="297" opacity=".72" stroke-width="1"/><circle r="280" opacity=".43" stroke-width=".8"/>
+ <circle r="267" opacity=".52" stroke-dasharray=".9 7" stroke-width="1.6"/>
+ <circle r="289" stroke-width="8" pathLength="360" stroke-dasharray=".12 .88" opacity=".76"/>
+ <circle r="290" stroke-width="12" pathLength="360" stroke-dasharray=".2 4.8" opacity=".8"/>
+ <g stroke="#ecbd87"><use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/></g>
+ <g stroke-width=".8" opacity=".48"><path d="M-297 0A297 210 0 0 1 297 0M-297 0A297 210 0 0 0 297 0"/><path d="M0-297A239 297 0 0 0 0 297 M0-297A239 297 0 0 1 0 297" opacity=".5"/></g>
+ <g transform="rotate(45)"><path opacity=".54" d="M0-317V-183 M0 164V316 M-31-256H31" stroke="#eac48b"/><path d="M-12-292L0-318L12-292L0-302Z" fill="#ffda9b"/><path d="M-10 314L0 287L10 314M-10 302L0 275L10 302" stroke="#eac48b"/></g>
+ <path stroke="#dfaa77" d="M-100 212L-45 212M45 212L100 212" opacity=".6"/>
+ <g transform="translate(0 212)"><use href="#lune" x="-29"/><circle r="10" fill="#f7d79f"/><use href="#lune" transform="translate(29) scale(-1 1)"/></g>
+ <g color="#ffe1b3"><use href="#ray" transform="translate(-256 103) scale(.59)"/><use href="#ray" transform="translate(256 -103) scale(.59)"/><use href="#ray" transform="translate(-150 -183) scale(.46)"/><use href="#ray" transform="translate(150 183) scale(.46)"/></g>
+</g></svg>

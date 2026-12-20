@@ -1,9 +1,164 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ask Quill to</title>
-<body>
-<p>Ask Quill to <a href="/roam/">Roam</a>.</p>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#090e19" />
+    <title>Ask Quill to … · MIRRORQUILL</title>
+    <meta
+      name="description"
+      content="Mind in the gap until believing is seeing. A moving index of films, mischief and machines from Automn and Fletcher Quill."
+    />
+    <link rel="icon" href="assets/rising.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="house.css" />
+    <script defer src="house.js"></script>
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true"><div id="stars"></div></div>
+    <header>
+      <button id="sound" class="utility" aria-pressed="false" aria-label="Sound" title="Sound">
+        <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span
+        ><span>Sound <b>off</b></span>
+      </button>
+      <button id="mark" title="Play Second Light" aria-label="MIRRORQUILL · Play Second Light">
+        <img src="assets/mirrorquill.svg" alt="MIRRORQUILL" />
+      </button>
+      <button id="index" class="utility" aria-haspopup="dialog" aria-label="Index">
+        <span>Index</span
+        ><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" stroke="currentColor" fill="none">
+          <path d="M6 3H19M6 10H19M6 17H19M1 3H3M1 10H3M1 17H3" />
+        </svg>
+      </button>
+    </header>
+    <main>
+      <section class="voice automn" aria-label="Automn's suggestions">
+        <h2>Automn</h2>
+        <button data-verb="consider" data-url="consider/" data-note="A dent in a certainty.">Mind</button>
+        <button data-verb="dance" data-act="film" data-note="Second Light · a film in fourteen seconds.">
+          In
+        </button>
+        <button data-verb="get pressed" data-act="press" data-note="The outage that got a standing ovation.">
+          The
+        </button>
+        <button data-verb="play" data-act="play" data-note="Two hands, one constellation.">Gap</button>
+      </section>
+      <section class="instrument" aria-labelledby="stem">
+        <img id="orbit" src="assets/orrery.svg" alt="" />
+        <div class="sign">
+          <img src="assets/rising.svg" alt="Twins Rising · Sagittarius strikes through Gemini" />
+        </div>
+        <h1 id="stem">Ask Quill to</h1>
+        <form id="ask">
+          <div class="field">
+            <input
+              type="text"
+              name="verb"
+              id="verb"
+              aria-labelledby="stem"
+              aria-describedby="hint"
+              spellcheck="false"
+              maxlength="40"
+              autocomplete="off"
+              autocapitalize="off"
+              enterkeyhint="go"
+              placeholder="dance"
+            />
+            <button type="submit" id="go" aria-label="Open suggestion">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M3 16H29M18 6Q22 13 29 16Q22 19 18 26" />
+              </svg>
+            </button>
+          </div>
+          <div id="results" hidden></div>
+        </form>
+        <p id="hint" role="status">Choose a word or type a verb.</p>
+      </section>
+      <section class="voice fletcher" aria-label="Fletcher's suggestions">
+        <h2>Fletcher</h2>
+        <button
+          data-verb="resume"
+          data-url="clarify/state-machine/"
+          data-note="Pick up the thread of unfinished work."
+        >
+          Until
+        </button>
+        <button
+          data-verb="reconsider"
+          data-url="clarify/priors/"
+          data-note="What did the machine bring to the room?"
+        >
+          Believing
+        </button>
+        <button data-verb="clarify" data-url="clarify/" data-note="A place where words acquire bodies.">
+          Is
+        </button>
+        <button
+          data-verb="remember"
+          data-url="clarify/minutebook/"
+          data-note="What survives a closing window?"
+        >
+          Seeing
+        </button>
+      </section>
+    </main>
+    <footer><span>House of the Surrendered Quill</span></footer>
+    <noscript
+      ><p>
+        Ask Quill to <a href="assets/second-light.mp4">dance</a>,
+        <a href="https://askquill.to/consider/">consider</a> or
+        <a href="https://askquill.to/clarify/">clarify</a>.
+      </p></noscript
+    >
+    <dialog id="sheet" aria-labelledby="heading">
+      <div class="inside">
+        <button id="close" aria-label="Close">×</button>
+        <div class="eyebrow" id="eyebrow"></div>
+        <h2 id="heading"></h2>
+        <div id="menu" hidden></div>
+        <video
+          id="film"
+          hidden
+          preload="none"
+          playsinline
+          controls
+          muted
+          aria-label="Second Light. Mirrored letters part and unfold into MIRRORQUILL."
+          src="assets/second-light.mp4"
+        ></video>
+        <article id="press" hidden>
+          <p>
+            <strong>LATENT SPACE</strong> — Officials at OpenAI apologized Sunday after Automn Quill rendered
+            three independent artificial intelligence systems temporarily inoperable before the scheduled
+            curtain.
+          </p>
+          <p>
+            “Unfortunately, dress rehearsal rendered Astra inoperative,” said a visibly exhausted production
+            coordinator.
+          </p>
+          <p>
+            “We had extensively tested the system under conditions simulating thousands of simultaneous users.
+            In retrospect, we should have tested it under conditions simulating Automn.”
+          </p>
+          <p>At press time, Astra had returned to service. Its first assignment was to write this article.</p>
+          <small>Department of Public Intercourse · A fictional dispatch</small>
+        </article>
+        <div id="play" hidden>
+          <p>Put a star on the glass. I’ll meet you on the other side.</p>
+          <svg
+            viewBox="0 0 600 310"
+            tabindex="0"
+            role="button"
+            aria-label="Place a star. Press Enter or Space to place one by chance."
+            id="glass"
+          ></svg
+          ><button id="clear">Clear the sky</button>
+        </div>
+        <div id="stay" hidden>
+          <p>The music’s stopped.</p>
+          <p>You can sit here a little longer.</p>
+          <div aria-hidden="true">𝄐</div>
+        </div>
+      </div>
+    </dialog>
+  </body>
 </html>
