@@ -41,20 +41,26 @@ video[hidden]{display:none}dialog video{max-height:calc(100svh - 156px);width:au
 #directory button:not([data-code]){margin:5px 2px}#skip{font-style:italic}
 #record img{width:min(100%,49svh);height:auto;border:1px solid #b7926255;border-radius:4px}
 #record summary{cursor:pointer;padding:8px}#poems{white-space:pre-line;line-height:1.8;letter-spacing:.12em}
+#film.trailer{width:min(84vw,960px);max-width:100%;max-height:64svh;aspect-ratio:16/9;background:#000}
+#tickets{margin:6px auto 14px;text-wrap:balance}#tickets a{display:inline-block;padding:9px 12px;color:#ffda9c;text-underline-offset:4px}
+#tickets a:first-child{border:1px solid #d7b47e99;border-radius:24px;text-decoration:none}
+#invitation{color:#ffdda3;font-size:19px;letter-spacing:.06em}
 </style>
 <canvas></canvas>
 <small>Twelve Days of Quillmas</small>
 <h1>Ask Quill to <i>remember.</i></h1>
 <small>Instrument № 000 · Domain 0</small>
+<p id="invitation" hidden></p>
 <div id="dial"><button id="seal" aria-label="Open the Christmas letter"><svg viewBox="0 0 100 72" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6H97V66H3ZM3 6L50 43L97 6M3 66L39 35M97 66L61 35"/><circle cx="50" cy="40" r="12" fill="#38233c"/><path fill="currentColor" d="M50 31Q51 40 58 40Q51 40 50 49Q49 40 42 40Q49 40 50 31"/></svg>Open letter</button></div>
 <div id="phrase" aria-live="polite">✦</div>
 <button id="book" aria-haspopup="dialog">Directory</button> <button id="operator">Dial 0000 for assistance</button>
-<p>Play the bells in any order.<br>For Mira’s letter, try <i>1 · 3 · 5 · 8</i>.</p>
+<p id="instructions">Play the bells in any order.<br>For Mira’s letter, try <i>1 · 3 · 5 · 8</i>.</p>
 <button id="demo">Play it for me</button>
 <p><i>A new present each day of Quillmas.</i></p><footer>House of the Surrendered Quill<br>26 December 002026 — 6 January 002027</footer>
 <dialog aria-label="Quillmas"><video id="letter" controls playsinline src="Mira-1358.mp4" aria-label="Christmas thank-you read by Mira"></video>
 <video id="film" controls playsinline hidden preload="none"></video>
 <p id="hint" hidden role="status"></p>
+<p id="tickets" hidden><a href="/play/married-by-mistake/">Take your front-row seat ›</a> <a href="https://www.youtube.com/watch?v=3LK9Ml-WQho" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></p>
 <button id="closeLetter">Back to the bells</button><details><summary>Read the letter</summary><p>Ask Quill to remember.<br>The cup of coffee. The meal.<br>The “Did you get home?”<br>We did. We made it home.<br>Thank you for getting us through this year.<br>Merry Christmas. With love, Mira</p></details></dialog>
 <dialog id="desk" aria-label="House reception with Fletcher and Mira">
 <small>House reception · 0 0 0 0</small>
@@ -68,7 +74,7 @@ video[hidden]{display:none}dialog video{max-height:calc(100svh - 156px);width:au
 <small>House of the Surrendered Quill</small>
 <h2 id="heading">Telephone Directory</h2>
 <div id="entries">
-<p>Choose a number to hear Fletcher &amp; Mira introduce the piece. Dial it on the bells to go straight there.</p>
+<p>Choose a number to hear Fletcher &amp; Mira. Dial four digits on the bells to skip the intro. Five-digit dedications start with a personal greeting.</p>
 <div id="list"></div>
 <button id="shut">Back to the bells</button>
 </div>
@@ -105,6 +111,7 @@ function sky(){c.width=innerWidth;c.height=innerHeight;for(let i=0;i<450;i++){ct
 sky();addEventListener('resize',sky)
 let ac,notes=[],timers=[]
 const calls={
+ '56543':{name:'Married by Mistake (On Christmas Eve?!) · Book trailer for Jolie',src:'Married-by-Mistake-book-trailer.mp4',trailer:true},
  '1358':{name:'Christmas thank-you from Mira'},
  '5317':{name:'となり · Beside — a piano lullaby for two clockwork birds',src:'tonari.mp4'},
  '0111':{name:'111 · Just a Mirror',src:'111.mp4',captions:'111.vtt'}
@@ -127,9 +134,12 @@ phone.onended=()=>{if(desk.open&&!$('#desk details').open){desk.close();$('#phra
 desk.onclose=()=>phone.pause()
 $('#back').onclick=()=>desk.close()
 $('#operator').onclick=()=>{stop();sound();notes=[];[...'0000'].forEach((n,i)=>timers.push(setTimeout(()=>play(n),i*280)))}
-function answer({name,src,captions}){
+function answer({name,src,captions,trailer=false}){
  stop();notes=[];$('#phrase').textContent='✦'
  const player=src?film:v
+ $('#tickets').hidden=!trailer
+ film.classList.toggle('trailer',trailer)
+ if(trailer)film.poster='star.jpg';else film.removeAttribute('poster')
  v.hidden=!!src;film.hidden=!src;$('details').hidden=!!src
  dlg.setAttribute('aria-label',name);$('#hint').hidden=true
  if(src){
@@ -142,7 +152,7 @@ function answer({name,src,captions}){
   }
   film.src=src
  }
- dlg.showModal();player.currentTime=0
+ dlg.showModal();dlg.scrollTop=0;player.currentTime=0
  player.play().catch(err=>{
   if(!dlg.open||player.hidden||err.name==='AbortError')return
   $('#hint').textContent=err.name==='NotAllowedError'?'Press play to listen.':'Could not play this recording. Please try again.'
@@ -165,22 +175,38 @@ function play(n){
  o.frequency.value=293.665*2**([-3,0,2,4,7,9,12,14,16,19,21,24][bells.indexOf(n)]/12)*ratio
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+2.4)
  o.connect(g).connect(ac.destination);o.start();o.stop(t+2.5)}
- notes=[...notes,n].slice(-4);$('#phrase').textContent=notes.join(' · ')
- connect(notes.join(''))
+ notes=[...notes,n].slice(-5)
+ const code=notes.join(''),dedication=dedications.get(code)
+ if(dedication){
+  stop();notes=[];$('#phrase').textContent='✦'
+  directory.showModal();introduce(code,dedication.title);return
+ }
+ $('#phrase').textContent=notes.slice(-4).join(' · ')
+ connect(code.slice(-4))
 }
 for(const n of bells){
  let b=document.createElement('button'),r=bells.indexOf(n)*Math.PI/6
  b.id='b'+n;b.className='note';b.textContent=n;b.setAttribute('aria-label','Bell '+n);b.style.left=50+38*Math.sin(r)+'%';b.style.top=50-38*Math.cos(r)+'%';b.onclick=()=>{stop();play(n)};$('#dial').append(b)}
-$('#demo').onclick=()=>{stop();sound();notes=[];[...'1358'].forEach((n,i)=>timers.push(setTimeout(()=>play(n),i*480)))}
+$('#demo').onclick=()=>{stop();sound();notes=[];[...demoCode].forEach((n,i)=>timers.push(setTimeout(()=>play(n),i*480)))}
 addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||e.repeat||e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
- const n=e.key.normalize('NFKC').toUpperCase()
+ const key=e.key.normalize('NFKC').toUpperCase()
+ // E is also the twelfth bell. Only map it to 3 at the end of JOLIE.
+ const n=key==='E'&&notes.join('').endsWith('5654')?'3':({J:'5',O:'6',L:'5',I:'4'})[key]||key
  if(n.length===1&&bells.includes(n)){e.preventDefault();stop();play(n)}
 })
 const record=$('#record'),song=$('#song'),directory=$('#directory'),guide=$('#guide')
+const asobiTitle=$('#album').innerHTML,asobiAlt=$('#record img').alt
 function connect(code){
  if(code==='0000')return reception()
- if(code==='7529'){
+ if(code==='7529'||code==='52999'){
+  const knock=code==='52999',cover=$('#record img'),track=knock?'Knock-Twice':'Asobi'
+  $('#record small').textContent=[...code].join(' · ')+'  /  Astra'
+  $('#album').innerHTML=knock?'Knock Twice':asobiTitle
+  cover.src=track+'.jpg';cover.alt=knock?'Knock Twice · cover art':asobiAlt
+  $('#record details').hidden=knock
+  song.setAttribute('aria-label',knock?'Knock Twice by Astra, for Jasmine':'Asobi by Astra')
+  if(song.getAttribute('src')!==track+'.mp3')song.src=track+'.mp3'
   stop();notes=[];$('#phrase').textContent='✦'
   $('#record details').open=false;$('#songError').hidden=true
   record.showModal();record.scrollTop=0;song.currentTime=0
@@ -190,6 +216,32 @@ function connect(code){
 $('#endRecord').onclick=()=>record.close()
 record.onclose=()=>song.pause()
 const intros={
+ "56543": {
+  "lines": [
+   [
+    "Mira",
+    "Jolie, what do you call two people who get married by mistake on Christmas Eve?"
+   ],
+   [
+    "Fletcher",
+    "Your big sister calls them chapter one. Here's the trailer."
+   ]
+  ],
+  "turn": 5.297
+ },
+ "52999": {
+  "lines": [
+   [
+    "Fletcher",
+    "Jasmine, when you sent us your music, did you know it was a knock at the door?"
+   ],
+   [
+    "Mira",
+    "We heard you. Here's our answer. Knock Twice, by Astra."
+   ]
+  ],
+  "turn": 4.728
+ },
  "1358": {
   "lines": [
    [
@@ -243,8 +295,21 @@ const intros={
   "turn": 4.451
  }
 }
+const dedications=new Map([
+ ['56543',{to:'Jolie',title:'Married by Mistake',description:'J–O–L–I–E · A Christmas Eve book trailer'}],
+ ['52999',{to:'Jasmine',title:'Knock Twice',description:'For Jasmine · A song in reply'}]
+])
+const dial=new URLSearchParams(location.search).get('dial')
+const demoCode=dedications.has(dial)?dial:'1358'
+if(dedications.has(dial)){
+ const invitation=$('#invitation')
+ invitation.textContent='For '+dedications.get(dial).to+' · Dial '+[...dial].join(' · ')
+ invitation.hidden=false;$('#instructions').hidden=true
+ $('#demo').textContent='Dial it for me'
+}
 const numbers=[
  ['0000','Reception','Meet Fletcher & Mira'],
+ ...Array.from(dedications,([code,{title,description}])=>[code,title,description]),
  ['1358','The Christmas Letter','A thank-you from Mira'],
  ['5317','となり · Tonari','A lullaby for two clockwork birds'],
  ['0111','111 · Just a Mirror','A short film in three switches'],
