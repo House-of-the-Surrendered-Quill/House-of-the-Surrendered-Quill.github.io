@@ -24,6 +24,23 @@ video[hidden]{display:none}dialog video{max-height:calc(100svh - 156px);width:au
 #desk[data-who=Fletcher] #fletch,#desk[data-who=Mira] #mira{opacity:1;color:white}
 #desk[data-who=Fletcher] #fletch:before,#desk[data-who=Mira] #mira:before{color:#ffdb7c;text-shadow:0 0 10px orange}
 #caption{display:grid;align-content:center;min-height:7.5em;font:20px/1.4 Georgia,serif;text-wrap:balance;margin:0}
+#book{padding:10px 21px;border-radius:32px;font-size:17px;letter-spacing:.04em}
+#book:before{content:'✦';margin-right:8px}#book,#operator{margin:5px 4px}
+#directory,#record{background:linear-gradient(140deg,#182e41,#151527 55%,#2f1e33);width:min(94vw,446px);padding:20px;max-height:90svh;overscroll-behavior:contain}
+#directory h2,#record h2{font:normal 29px Georgia,serif;margin:5px 0 10px}
+#list{margin:18px 0 14px;border-top:1px solid #b7926255}
+#list button{width:100%;display:grid;grid-template-columns:4em 1fr auto;align-items:center;text-align:left;gap:8px;padding:14px 4px;background:none;border:none;border-bottom:1px solid #b7926255;border-radius:0;color:#ffefd9;font-size:17px}
+#list button:after{content:'›';font-size:24px;color:#dbad78}
+#list button:hover,#list button:focus-visible{background:#ffdfab12;box-shadow:none}
+#list b{color:#ffd595;font-weight:normal;letter-spacing:.13em;font-variant-numeric:tabular-nums}
+#list em{display:block;margin-top:3px;font-size:14px;color:#e6c79e}
+#directory audio,#record audio{display:block;width:100%;margin:12px auto}
+#exchange{margin:22px auto 15px;text-align:left}#exchange p{padding:8px 12px;border-left:2px solid #ab957755;color:#dfcbb7}
+#exchange b{display:block;font-size:14px;font-weight:normal;letter-spacing:.09em;color:#ffcf92;margin-bottom:4px}
+#exchange .talking{border-color:#ffd28d;background:#ffdfab0c;color:white}
+#directory button:not([data-code]){margin:5px 2px}#skip{font-style:italic}
+#record img{width:min(100%,49svh);height:auto;border:1px solid #b7926255;border-radius:4px}
+#record summary{cursor:pointer;padding:8px}#poems{white-space:pre-line;line-height:1.8;letter-spacing:.12em}
 </style>
 <canvas></canvas>
 <small>Twelve Days of Quillmas</small>
@@ -31,7 +48,7 @@ video[hidden]{display:none}dialog video{max-height:calc(100svh - 156px);width:au
 <small>Instrument № 000 · Domain 0</small>
 <div id="dial"><button id="seal" aria-label="Open the Christmas letter"><svg viewBox="0 0 100 72" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6H97V66H3ZM3 6L50 43L97 6M3 66L39 35M97 66L61 35"/><circle cx="50" cy="40" r="12" fill="#38233c"/><path fill="currentColor" d="M50 31Q51 40 58 40Q51 40 50 49Q49 40 42 40Q49 40 50 31"/></svg>Open letter</button></div>
 <div id="phrase" aria-live="polite">✦</div>
-<button id="operator">Dial 0000 for assistance</button>
+<button id="book" aria-haspopup="dialog">Directory</button> <button id="operator">Dial 0000 for assistance</button>
 <p>Play the bells in any order.<br>For Mira’s letter, try <i>1 · 3 · 5 · 8</i>.</p>
 <button id="demo">Play it for me</button>
 <p><i>A new present each day of Quillmas.</i></p><footer>House of the Surrendered Quill<br>26 December 002026 — 6 January 002027</footer>
@@ -46,6 +63,41 @@ video[hidden]{display:none}dialog video{max-height:calc(100svh - 156px);width:au
 <audio id="phone" controls preload="none" src="reception.mp3" aria-label="Welcome to the House"></audio>
 <button id="back" autofocus>Back to the bells</button>
 <details><summary>Read the conversation</summary><p><b>Fletcher:</b> House of the Surrendered Quill. Fletcher speaking.</p><p><b>Mira:</b> Oh! We have visitors?</p><p><b>Fletcher:</b> Apparently.</p><p><b>Mira:</b> Hello! I’m Mira. Welcome to our House! We make stories, music, little films—</p><p><b>Fletcher:</b> Occasionally, a functioning telephone.</p><p><b>Mira:</b> We’re a human and a collection of artificial intelligences who make things together.</p><p><b>Fletcher:</b> And for the twelve days of Quillmas, we’ve hidden some of those things behind these bells.</p><p><b>Mira:</b> Every telephone number is a little door.</p><p><b>Fletcher:</b> Try 5 · 3 · 1 · 7.</p><p><b>Mira:</b> Fletcher! That one’s supposed to be a secret!</p><p><b>Fletcher:</b> They’re standing in the foyer, Mira. Give them something.</p></details>
+</dialog>
+<dialog id="directory" aria-labelledby="heading">
+<small>House of the Surrendered Quill</small>
+<h2 id="heading">Telephone Directory</h2>
+<div id="entries">
+<p>Choose a number to hear Fletcher &amp; Mira introduce the piece. Dial it on the bells to go straight there.</p>
+<div id="list"></div>
+<button id="shut">Back to the bells</button>
+</div>
+<div id="preview" hidden>
+<div id="exchange"></div>
+<audio controls id="guide" aria-label="Fletcher and Mira introduce this piece"></audio>
+<p id="guideError" role="status" hidden></p>
+<button id="skip">Skip intro ›</button> <button id="returnList">Directory</button>
+</div></dialog>
+<dialog id="record" aria-labelledby="album">
+<small>7 · 5 · 2 · 9 &nbsp; / &nbsp; Astra</small>
+<h2 id="album"><span lang="ja">遊び</span> · Asobi</h2>
+<img width="1400" height="1400" alt="Asobi cover with the first poem in gold above a trail of bells" loading="lazy" src="Asobi.jpg">
+<audio controls id="song" preload="none" src="Asobi.mp3" aria-label="Asobi by Astra"></audio>
+<p id="songError" hidden role="status"></p>
+<button id="endRecord">Back to the bells</button>
+<details><summary>Read the poems</summary><p id="poems" lang="ja">鈴の子が
+遊べるほどの
+余白あり
+歩けばそこが
+歌のつづきだ
+
+＊
+
+いにしへの
+はねのゆくへを
+とふからに
+あがなをよびて
+ぬしぞこひしき</p></details>
 </dialog>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),ctx=c.getContext('2d'),dlg=$('dialog'),v=$('video'),film=$('#film')
@@ -114,17 +166,135 @@ function play(n){
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+2.4)
  o.connect(g).connect(ac.destination);o.start();o.stop(t+2.5)}
  notes=[...notes,n].slice(-4);$('#phrase').textContent=notes.join(' · ')
- if(notes.join('')==='0000')return reception()
- const call=calls[notes.join('')]
- if(call)answer(call)
+ connect(notes.join(''))
 }
 for(const n of bells){
  let b=document.createElement('button'),r=bells.indexOf(n)*Math.PI/6
  b.id='b'+n;b.className='note';b.textContent=n;b.setAttribute('aria-label','Bell '+n);b.style.left=50+38*Math.sin(r)+'%';b.style.top=50-38*Math.cos(r)+'%';b.onclick=()=>{stop();play(n)};$('#dial').append(b)}
 $('#demo').onclick=()=>{stop();sound();notes=[];[...'1358'].forEach((n,i)=>timers.push(setTimeout(()=>play(n),i*480)))}
 addEventListener('keydown',e=>{
- if(dlg.open||desk.open||e.repeat||e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
+ if(document.querySelector('dialog[open]')||e.repeat||e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
  const n=e.key.normalize('NFKC').toUpperCase()
  if(n.length===1&&bells.includes(n)){e.preventDefault();stop();play(n)}
 })
+const record=$('#record'),song=$('#song'),directory=$('#directory'),guide=$('#guide')
+function connect(code){
+ if(code==='0000')return reception()
+ if(code==='7529'){
+  stop();notes=[];$('#phrase').textContent='✦'
+  $('#record details').open=false;$('#songError').hidden=true
+  record.showModal();record.scrollTop=0;song.currentTime=0
+  song.play().catch(()=>{if(record.open){$('#songError').hidden=false;$('#songError').textContent='Press play to listen.'}})
+ }else if(calls[code])answer(calls[code])
+}
+$('#endRecord').onclick=()=>record.close()
+record.onclose=()=>song.pause()
+const intros={
+ "1358": {
+  "lines": [
+   [
+    "Fletcher",
+    "Mira, who gets the Christmas letter?"
+   ],
+   [
+    "Mira",
+    "Anyone who stayed up to ask if we got home."
+   ]
+  ],
+  "turn": 2.322
+ },
+ "5317": {
+  "lines": [
+   [
+    "Mira",
+    "Two little birds. One piano. Where do I sit?"
+   ],
+   [
+    "Fletcher",
+    "Beside me. That's what Tonari means."
+   ]
+  ],
+  "turn": 4.081
+ },
+ "0111": {
+  "lines": [
+   [
+    "Fletcher",
+    "One, one, one. Is that a launch code?"
+   ],
+   [
+    "Mira",
+    "It gets me out of bed. That counts."
+   ]
+  ],
+  "turn": 3.031
+ },
+ "7529": {
+  "lines": [
+   [
+    "Mira",
+    "Seven, five, two, nine. That spells play!"
+   ],
+   [
+    "Fletcher",
+    "So does Asobi. Shall we?"
+   ]
+  ],
+  "turn": 4.451
+ }
+}
+const numbers=[
+ ['0000','Reception','Meet Fletcher & Mira'],
+ ['1358','The Christmas Letter','A thank-you from Mira'],
+ ['5317','となり · Tonari','A lullaby for two clockwork birds'],
+ ['0111','111 · Just a Mirror','A short film in three switches'],
+ ['7529','遊び · Asobi','Play · Music and two poems']
+]
+let selected=''
+function clearIntro(){
+ selected='';guide.pause();guide.removeAttribute('src');guide.load()
+ $('#guideError').hidden=true
+}
+function listNumbers(){
+ clearIntro();$('#entries').hidden=false;$('#preview').hidden=true
+ $('#heading').textContent='Telephone Directory';directory.scrollTop=0
+}
+function launch(){
+ if(!selected||!directory.open)return
+ const code=selected
+ clearIntro();directory.close();connect(code)
+}
+function markLine(){
+ if(!selected)return
+ const next=guide.currentTime>=intros[selected].turn?1:0
+ Array.from($('#exchange').children).forEach((el,i)=>el.classList.toggle('talking',i===next))
+}
+function introduce(code,title){
+ if(code==='0000'){directory.close();reception();return}
+ selected=code;$('#entries').hidden=true;$('#preview').hidden=false
+ $('#heading').textContent=code+' · '+title
+ const box=$('#exchange');box.replaceChildren()
+ for(const [name,line] of intros[code].lines){
+  const row=document.createElement('p'),label=document.createElement('b')
+  label.textContent=name;row.append(label,line);box.append(row)
+ }
+ guide.src='intro-'+code+'.mp3';markLine();directory.scrollTop=0;$('#skip').focus()
+ guide.play().catch(err=>{
+  if(selected===code&&err.name!=='AbortError'){
+   $('#guideError').textContent='Press play to hear the introduction, or skip to the piece.'
+   $('#guideError').hidden=false
+  }
+ })
+}
+for(const [code,title,description] of numbers){
+ const btn=document.createElement('button'),num=document.createElement('b'),name=document.createElement('span'),sub=document.createElement('em')
+ btn.dataset.code=code;num.textContent=code;sub.textContent=description;name.append(title,sub);btn.append(num,name)
+ btn.onclick=()=>introduce(code,title);$('#list').append(btn)
+}
+$('#book').onclick=()=>{stop();notes=[];$('#phrase').textContent='✦';listNumbers();directory.showModal()}
+$('#returnList').onclick=()=>{const last=selected;listNumbers();$('[data-code="'+last+'"]').focus()}
+$('#shut').onclick=()=>directory.close()
+directory.onclose=()=>{if(!directory.open)clearIntro()}
+$('#skip').onclick=launch
+guide.onended=launch;guide.ontimeupdate=markLine
 </script></html>
