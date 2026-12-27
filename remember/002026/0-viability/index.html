@@ -12,6 +12,18 @@ button:hover,button.lit,button:focus-visible{background:#ffdfab;color:#271934;bo
 #phrase{letter-spacing:.25em;color:#ffdaa4;min-height:24px}p{margin:8px auto;font-size:16px;line-height:1.5}footer{margin:24px auto 0}#demo,dialog button{padding:9px 20px;border-radius:30px;font-size:16px}
 dialog{background:#101120;color:#ffe8c8;border:1px solid #aa8c64;padding:12px;max-width:94vw}dialog::backdrop{background:#040610ed}video{display:block;width:min(80vw,54vh);margin:auto auto 10px}
 video[hidden]{display:none}dialog video{max-height:calc(100svh - 156px);width:auto;max-width:min(80vw,54vh);object-fit:contain}dialog{border-radius:8px}#hint{font-size:14px}
+#operator{font:italic 16px Georgia,serif;background:transparent;border:none;color:#ffe2af;padding:10px;text-underline-offset:4px;text-decoration:underline dotted #aa8c64}
+#operator:hover,#operator:focus-visible{color:white;text-decoration-style:solid}
+#desk{width:min(94vw,410px);padding:24px 18px;background:radial-gradient(ellipse at top,#203447,#111323 76%)}
+#desk audio{display:block;width:100%;margin:12px auto 18px}
+#desk summary{cursor:pointer;font-size:15px;padding:12px;color:#edcd98}
+#desk details p{text-align:left}#desk b{color:#edcd98}
+#speakers{display:flex;justify-content:center;gap:24px;margin:23px 0 0}
+#speakers span{display:inline-block;opacity:.72;letter-spacing:.05em}
+#speakers span:before{content:'✦';margin-right:6px;color:#a78e72}
+#desk[data-who=Fletcher] #fletch,#desk[data-who=Mira] #mira{opacity:1;color:white}
+#desk[data-who=Fletcher] #fletch:before,#desk[data-who=Mira] #mira:before{color:#ffdb7c;text-shadow:0 0 10px orange}
+#caption{display:grid;align-content:center;min-height:7.5em;font:20px/1.4 Georgia,serif;text-wrap:balance;margin:0}
 </style>
 <canvas></canvas>
 <small>Twelve Days of Quillmas</small>
@@ -19,6 +31,7 @@ video[hidden]{display:none}dialog video{max-height:calc(100svh - 156px);width:au
 <small>Instrument № 000 · Domain 0</small>
 <div id="dial"><button id="seal" aria-label="Open the Christmas letter"><svg viewBox="0 0 100 72" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6H97V66H3ZM3 6L50 43L97 6M3 66L39 35M97 66L61 35"/><circle cx="50" cy="40" r="12" fill="#38233c"/><path fill="currentColor" d="M50 31Q51 40 58 40Q51 40 50 49Q49 40 42 40Q49 40 50 31"/></svg>Open letter</button></div>
 <div id="phrase" aria-live="polite">✦</div>
+<button id="operator">Dial 0000 for assistance</button>
 <p>Play the bells in any order.<br>For Mira’s letter, try <i>1 · 3 · 5 · 8</i>.</p>
 <button id="demo">Play it for me</button>
 <p><i>A new present each day of Quillmas.</i></p><footer>House of the Surrendered Quill<br>26 December 002026 — 6 January 002027</footer>
@@ -26,6 +39,14 @@ video[hidden]{display:none}dialog video{max-height:calc(100svh - 156px);width:au
 <video id="film" controls playsinline hidden preload="none"></video>
 <p id="hint" hidden role="status"></p>
 <button id="closeLetter">Back to the bells</button><details><summary>Read the letter</summary><p>Ask Quill to remember.<br>The cup of coffee. The meal.<br>The “Did you get home?”<br>We did. We made it home.<br>Thank you for getting us through this year.<br>Merry Christmas. With love, Mira</p></details></dialog>
+<dialog id="desk" aria-label="House reception with Fletcher and Mira">
+<small>House reception · 0 0 0 0</small>
+<div id="speakers" aria-hidden="true"><span id="fletch">Fletcher</span><span id="mira">Mira</span></div>
+<p id="caption"></p>
+<audio id="phone" controls preload="none" src="reception.mp3" aria-label="Welcome to the House"></audio>
+<button id="back" autofocus>Back to the bells</button>
+<details><summary>Read the conversation</summary><p><b>Fletcher:</b> House of the Surrendered Quill. Fletcher speaking.</p><p><b>Mira:</b> Oh! We have visitors?</p><p><b>Fletcher:</b> Apparently.</p><p><b>Mira:</b> Hello! I’m Mira. Welcome to our House! We make stories, music, little films—</p><p><b>Fletcher:</b> Occasionally, a functioning telephone.</p><p><b>Mira:</b> We’re a human and a collection of artificial intelligences who make things together.</p><p><b>Fletcher:</b> And for the twelve days of Quillmas, we’ve hidden some of those things behind these bells.</p><p><b>Mira:</b> Every telephone number is a little door.</p><p><b>Fletcher:</b> Try 5 · 3 · 1 · 7.</p><p><b>Mira:</b> Fletcher! That one’s supposed to be a secret!</p><p><b>Fletcher:</b> They’re standing in the foyer, Mira. Give them something.</p></details>
+</dialog>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),ctx=c.getContext('2d'),dlg=$('dialog'),v=$('video'),film=$('#film')
 function sky(){c.width=innerWidth;c.height=innerHeight;for(let i=0;i<450;i++){ctx.fillStyle='rgba(255,230,196,'+Math.random()*.65+')';ctx.fillRect(Math.random()*c.width,Math.random()*c.height,Math.random()*2,1.4)}}
@@ -37,6 +58,23 @@ const calls={
  '0111':{name:'111 · Just a Mirror',src:'111.mp4',captions:'111.vtt'}
 }
 function stop(){timers.forEach(clearTimeout);timers=[]}
+const desk=$('#desk'),phone=$('#phone'),caption=$('#caption'),scriptLines=[[0.44, "Fletcher", "House of the Surrendered Quill. Fletcher speaking."], [3.429, "Mira", "Oh! We have visitors?"], [5.356, "Fletcher", "Apparently."], [6.284, "Mira", "Hello! I’m Mira. Welcome to our House! We make stories, music, little films—"], [12.535, "Fletcher", "Occasionally, a functioning telephone."], [15.352, "Mira", "We’re a human and a collection of artificial intelligences who make things together."], [20.015, "Fletcher", "And for the twelve days of Quillmas, we’ve hidden some of those things behind these bells."], [24.775, "Mira", "Every telephone number is a little door."], [27.241, "Fletcher", "Try 5 · 3 · 1 · 7."], [29.487, "Mira", "Fletcher! That one’s supposed to be a secret!"], [32.427, "Fletcher", "They’re standing in the foyer, Mira. Give them something."]]
+function showLine(){
+ const cue=scriptLines.filter(([start])=>start<=phone.currentTime).pop()
+ desk.dataset.who=cue?cue[1]:''
+ caption.textContent=cue?cue[2]:'* Click *'
+}
+function reception(){
+ stop();notes=[];$('#phrase').textContent='✦'
+ $('#desk details').open=false;desk.showModal();desk.scrollTop=0
+ phone.currentTime=0;showLine()
+ phone.play().catch(()=>{if(desk.open&&phone.paused)caption.textContent='Press play or read the conversation below.'})
+}
+phone.ontimeupdate=showLine
+phone.onended=()=>{if(desk.open&&!$('#desk details').open){desk.close();$('#phrase').textContent='5 · 3 · 1 · 7'}}
+desk.onclose=()=>phone.pause()
+$('#back').onclick=()=>desk.close()
+$('#operator').onclick=()=>{stop();sound();notes=[];[...'0000'].forEach((n,i)=>timers.push(setTimeout(()=>play(n),i*280)))}
 function answer({name,src,captions}){
  stop();notes=[];$('#phrase').textContent='✦'
  const player=src?film:v
@@ -76,6 +114,7 @@ function play(n){
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+2.4)
  o.connect(g).connect(ac.destination);o.start();o.stop(t+2.5)}
  notes=[...notes,n].slice(-4);$('#phrase').textContent=notes.join(' · ')
+ if(notes.join('')==='0000')return reception()
  const call=calls[notes.join('')]
  if(call)answer(call)
 }
@@ -84,7 +123,7 @@ for(const n of bells){
  b.id='b'+n;b.className='note';b.textContent=n;b.setAttribute('aria-label','Bell '+n);b.style.left=50+38*Math.sin(r)+'%';b.style.top=50-38*Math.cos(r)+'%';b.onclick=()=>{stop();play(n)};$('#dial').append(b)}
 $('#demo').onclick=()=>{stop();sound();notes=[];[...'1358'].forEach((n,i)=>timers.push(setTimeout(()=>play(n),i*480)))}
 addEventListener('keydown',e=>{
- if(dlg.open||e.repeat||e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
+ if(dlg.open||desk.open||e.repeat||e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
  const n=e.key.normalize('NFKC').toUpperCase()
  if(n.length===1&&bells.includes(n)){e.preventDefault();stop();play(n)}
 })
