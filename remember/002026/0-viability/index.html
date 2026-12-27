@@ -177,6 +177,7 @@ function play(n){
  o.connect(g).connect(ac.destination);o.start();o.stop(t+2.5)}
  notes=[...notes,n].slice(-5)
  const code=notes.join(''),dedication=dedications.get(code)
+ if(code==='27872')return openReturn()
  if(dedication){
   stop();notes=[];$('#phrase').textContent='✦'
   directory.showModal();introduce(code,dedication.title);return
@@ -192,7 +193,7 @@ addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||e.repeat||e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
  const key=e.key.normalize('NFKC').toUpperCase()
  // E is also the twelfth bell. Only map it to 3 at the end of JOLIE.
- const n=key==='E'&&notes.join('').endsWith('5654')?'3':({J:'5',O:'6',L:'5',I:'4'})[key]||key
+ const n=key==='E'&&notes.join('').endsWith('5654')?'3':({J:'5',O:'6',L:'5',I:'4',A:'2',S:'7',T:'8',R:'7'})[key]||key
  if(n.length===1&&bells.includes(n)){e.preventDefault();stop();play(n)}
 })
 const record=$('#record'),song=$('#song'),directory=$('#directory'),guide=$('#guide')
@@ -362,4 +363,5 @@ $('#shut').onclick=()=>directory.close()
 directory.onclose=()=>{if(!directory.open)clearIntro()}
 $('#skip').onclick=launch
 guide.onended=launch;guide.ontimeupdate=markLine
-</script></html>
+</script>
+<script src="return.js"></script></html>
