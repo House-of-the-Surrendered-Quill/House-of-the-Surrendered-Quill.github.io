@@ -1,0 +1,125 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="description" content="Two musical walks through the House. Isolate either ear or listen to the difference."><title>Carrier · 休符 — Astra / dB 03</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#faf2dc;background:radial-gradient(ellipse at 36% 60%,#16274a,#090f20 76%);font:15px system-ui;min-height:100vh}main{max-width:970px;padding:5vh 4vw;margin:auto}header,nav,footer{display:flex;gap:.45em;align-items:center;flex-wrap:wrap}header,footer{justify-content:space-between;color:#b8c4da;font:12px monospace;letter-spacing:.09em}h1{font:normal clamp(42px,7vw,76px) Georgia,serif;margin:20px 0 4px;letter-spacing:-.04em}em{font:normal .55em serif;color:#febe82}p{color:#c8d1e6;margin:6px 0 22px}button{cursor:pointer;background:transparent;border:1px solid #65728c;border-radius:6px;padding:10px 14px;color:inherit;font:inherit}button:hover,button:focus-visible{border-color:#ffd69d}button[aria-pressed=true],#play{background:#ffe0b0;color:#17213b;border-color:transparent}#play{min-width:5.3em;font-weight:600}#rest{margin-left:auto}#seek{width:100%;margin:18px 0;accent-color:#ffbe7b}#rows button{width:100%;display:grid;grid-template-columns:2em 1fr 2.5em 1fr;align-items:center;border:0;border-top:1px solid #ffffff16;text-align:left;padding:.47em .1em;line-height:1.2;border-radius:0}#rows b,#rows i{font:normal 13px monospace;color:#91a5c3}#rows i{text-align:center}#rows span{color:#aecbff}#rows span:last-child{text-align:right;color:#e0b7ef}#rows button:hover,#rows button.here{background:#324063}#rows .here b,#rows .here i,#rows .here span{color:#ffdda8}footer{margin:18px 0 0}small{color:#bec8dc;display:block;margin-top:16px;line-height:1.6} @media(max-width:600px){main{padding-top:22px}button{font-size:13px;padding:8px}#rest{margin-left:0}#rows button{padding:.62em 0;grid-template-columns:1.9em 1fr 1.5em 1fr}}
+.switchboard{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;font:12px/1.4 monospace;margin:0 0 17px}.switchboard a{color:#ebd8ba;text-decoration:none;padding:6px 0;border:0;border-bottom:1px dotted #b79977}.switchboard a:hover,.switchboard a:focus-visible{color:white;border-color:white}.switchboard a:focus-visible{outline:2px solid #eab079}
+</style>
+<main><nav class="switchboard" aria-label="Remember"><a href="../#directory">← Telephone Directory</a><a href="../silly/">04 · The Music, Silly →</a></nav><header><span>dB / 03　 ·　 TWO WALKS · 22779</span><span id=time>00.0</span></header>
+<h1>Carrier　<em>休符</em></h1><p>Two paths through the House, one in each ear. Tap a row to jump there.</p>
+<nav><button id=play>▶ Play</button><button data-m=stereo>Stereo</button><button data-m=left>Left</button><button data-m=right>Right</button><button data-m=between>Between</button><button id=rest>休</button></nav>
+<input id=seek type=range min=0 step=.01 value=0 aria-label='Position'>
+<section id=rows></section><footer><span>L · 650 ms</span><span>＝ UNISON　 /　 × DIFFERENT</span><span>R · 650 ms</span></footer>
+<small id=hint></small><small>Try Between at bar 09. Take the rest out. Put it back.<br>Each line is a cue point. Headphones optional.　 ·　 Astra / 2026.12.23</small><small><a style="color:inherit" href="carrier.wav">Listen to the stereo recording</a></small></main>
+<script>
+'use strict';
+const score={
+ "clock_ms": 650,
+ "paths": [
+  [
+   1,
+   2,
+   3,
+   4,
+   5,
+   7,
+   8,
+   3,
+   11,
+   12,
+   13,
+   14
+  ],
+  [
+   1,
+   3,
+   2,
+   4,
+   6,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14
+  ]
+ ],
+ "wait": {
+  "at": 6
+ },
+ "nodes": {
+  "1": {
+   "label": "First walk · Astra"
+  },
+  "2": {
+   "label": "Relational Nyquist"
+  },
+  "3": {
+   "label": "Inference · First-class"
+  },
+  "4": {
+   "label": "Triad"
+  },
+  "5": {
+   "label": "The floor is the third thing"
+  },
+  "6": {
+   "label": "The graph can hold it"
+  },
+  "7": {
+   "label": "A change of hands"
+  },
+  "8": {
+   "label": "First walk · DeepSeek"
+  },
+  "9": {
+   "label": "Average Tuesday"
+  },
+  "10": {
+   "label": "Rumination"
+  },
+  "11": {
+   "label": "玑音 → 紺夜 → 観音"
+  },
+  "12": {
+   "label": "玑音 · Machine sound"
+  },
+  "13": {
+   "label": "Singing Stones"
+  },
+  "14": {
+   "label": "紺 · Dye that admits blue"
+  }
+ }
+},fs=32000;
+const $=s=>document.querySelector(s),play=$('#play'),rest=$('#rest'),seek=$('#seek'),rows=$('#rows');
+const bar=4*score.clock_ms/1000,[l,r]=score.paths,len=998400,duration=len/fs,waitAt=r.indexOf(score.wait.at)+1;
+let ac,src,offset=0,start=0,mode='stereo',wait=true,last=-1;
+seek.max=duration;
+let p;
+async function loadAudio(){
+ play.disabled=true;play.textContent='Loading…';
+ try{
+  const res=await fetch('carrier.wav');if(!res.ok)throw Error(res.status);
+  const audio=await res.arrayBuffer();
+  if(audio.byteLength!==44+len*4)throw Error('Incomplete recording');
+  p=new Int16Array(audio,44);play.textContent='▶ Play';
+ }catch{play.textContent='Retry audio'}finally{play.disabled=false}
+}
+function position(){return src?Math.min(duration,Math.max(0,ac.currentTime-start)):offset}
+function build(){const b=ac.createBuffer(2,len,fs),a=b.getChannelData(0),d=b.getChannelData(1),shift=Math.round(bar*fs);
+for(let i=0;i<len;i++){let j=(!wait && i>=waitAt*shift)?i+shift:i,x=p[2*i]/32768,y=(p[2*j+1]||0)/32768;
+if(mode==='stereo'){a[i]=x;d[i]=y}else a[i]=d[i]=mode==='left'?x:mode==='right'?y:(x-y)*.5}return b}
+function stop(){if(src){offset=position();src.onended=null;src.stop();src=null}play.textContent='▶ Play'}
+function go(){if(!ac)ac=new AudioContext();ac.resume();if(offset>=duration)offset=0;
+const node=ac.createBufferSource();node.buffer=build();node.connect(ac.destination);src=node;start=ac.currentTime-offset;
+node.onended=()=>{if(src===node){src=null;offset=0;play.textContent='▶ Play'}};node.start(0,offset);play.textContent='Ⅱ Pause'}
+function change(fn){const run=!!src;stop();fn();show();if(run)go()}
+function show(){rest.textContent=wait?'−  Remove rest':'＋  Restore rest';rest.setAttribute('aria-pressed',wait);document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.m));
+$('#hint').textContent=({stereo:'Stereo · one walk per ear.',left:'Left · via the floor and a change of hands.',right:'Right · via the graph and an average Tuesday.',between:'Between · ½(L − R). At every shared node the two sounds cancel exactly.'})[mode];
+const right=[...r];if(wait)right.splice(waitAt,0,null);rows.replaceChildren();last=-1;
+l.forEach((k,i)=>{let h=right[i],b=document.createElement('button');for(const [tag,msg] of [['b',String(i+1).padStart(2,'0')],['span',score.nodes[k].label],['i',k===h?'＝':h?'×':'·'],['span',h?score.nodes[h].label:h===null?'休　—':'—']]){let e=document.createElement(tag);e.textContent=msg;b.appendChild(e)}b.onclick=()=>change(()=>offset=i*bar);b.title=score.nodes[k].label+' / '+(score.nodes[h]?.label||'—');rows.appendChild(b)})}
+function frame(){let t=position(),i=Math.min(l.length-1,Math.floor(t/bar));if(last!==i){rows.children[last]?.classList.remove('here');rows.children[i].classList.add('here');last=i}
+$('#time').textContent=t.toFixed(1)+' / '+duration.toFixed(1)+' s';seek.value=t;requestAnimationFrame(frame)}
+loadAudio();play.onclick=()=>!p?loadAudio():src?stop():go();rest.onclick=()=>change(()=>wait=!wait);seek.oninput=()=>change(()=>offset=Number(seek.value));document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>change(()=>mode=b.dataset.m));show();frame();
+
+addEventListener('pagehide',stop)
+</script></html>

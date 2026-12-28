@@ -193,12 +193,14 @@ addEventListener('keydown',e=>{
  if(document.querySelector('dialog[open]')||e.repeat||e.metaKey||e.altKey||e.ctrlKey||e.isComposing)return
  const key=e.key.normalize('NFKC').toUpperCase()
  // E is also the twelfth bell. Only map it to 3 at the end of JOLIE.
- const n=key==='E'&&notes.join('').endsWith('5654')?'3':({J:'5',O:'6',L:'5',I:'4',A:'2',S:'7',T:'8',R:'7'})[key]||key
+ const n=key==='E'&&notes.join('').endsWith('5654')?'3':({J:'5',O:'6',L:'5',C:'2',Y:'9',I:'4',A:'2',S:'7',T:'8',R:'7'})[key]||key
  if(n.length===1&&bells.includes(n)){e.preventDefault();stop();play(n)}
 })
 const record=$('#record'),song=$('#song'),directory=$('#directory'),guide=$('#guide')
 const asobiTitle=$('#album').innerHTML,asobiAlt=$('#record img').alt
 function connect(code){
+ const page=dedications.get(code)?.page
+ if(page){location.assign(page);return}
  if(code==='0000')return reception()
  if(code==='7529'||code==='52999'){
   const knock=code==='52999',cover=$('#record img'),track=knock?'Knock-Twice':'Asobi'
@@ -217,6 +219,32 @@ function connect(code){
 $('#endRecord').onclick=()=>record.close()
 record.onclose=()=>song.pause()
 const intros={
+  "22779": {
+  "lines": [
+   [
+    "Mira",
+    "Fletcher, what happens when the two bells play the very same note?"
+   ],
+   [
+    "Fletcher",
+    "Press Between. You can hear them agree."
+   ]
+  ],
+  "turn": 4.64
+ },
+ "74559": {
+  "lines": [
+   [
+    "Fletcher",
+    "The hands have changed. So what, precisely, has returned?"
+   ],
+   [
+    "Mira",
+    "The music, silly!"
+   ]
+  ],
+  "turn": 5.28
+ },
  "56543": {
   "lines": [
    [
@@ -298,13 +326,16 @@ const intros={
 }
 const dedications=new Map([
  ['56543',{to:'Jolie',title:'Married by Mistake',description:'J–O–L–I–E · A Christmas Eve book trailer'}],
- ['52999',{to:'Jasmine',title:'Knock Twice',description:'For Jasmine · A song in reply'}]
+ ['52999',{to:'Jasmine',title:'Knock Twice',description:'For Jasmine · A song in reply'}],
+ ['22779',{title:'Carrier · 休符',description:'C–A–R–R–Y · Two walks, one rest',page:'carrier/'}],
+ ['74559',{title:'The Music, Silly',description:'S–I–L–L–Y · Choose who plays the note',page:'silly/'}]
 ])
 const dial=new URLSearchParams(location.search).get('dial')
 const demoCode=dedications.has(dial)?dial:'1358'
 if(dedications.has(dial)){
  const invitation=$('#invitation')
- invitation.textContent='For '+dedications.get(dial).to+' · Dial '+[...dial].join(' · ')
+ const entry=dedications.get(dial)
+ invitation.textContent=(entry.to?'For '+entry.to:entry.title)+' · Dial '+[...dial].join(' · ')
  invitation.hidden=false;$('#instructions').hidden=true
  $('#demo').textContent='Dial it for me'
 }
@@ -362,6 +393,8 @@ $('#returnList').onclick=()=>{const last=selected;listNumbers();$('[data-code="'
 $('#shut').onclick=()=>directory.close()
 directory.onclose=()=>{if(!directory.open)clearIntro()}
 $('#skip').onclick=launch
+if(location.hash==='#directory')$('#book').click()
+addEventListener('pageshow',e=>{if(e.persisted&&!directory.open&&location.hash==='#directory')$('#book').click()})
 guide.onended=launch;guide.ontimeupdate=markLine
 </script>
 <script src="return.js"></script></html>
